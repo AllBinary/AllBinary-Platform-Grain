@@ -74,9 +74,20 @@ for pass in 1 2 3 4 5; do
         }' | LC_ALL=C sort -u | LC_ALL=C comm -23 - "$object_dir/grain-files.txt")"
     [ -z "$missing" ] && break
     if [ ! -f "$jar_index" ]; then
-        find "$local_repository/org/allbinary" -name '*Grain-*.jar' ! -name '*-sources.jar' 2>/dev/null | while IFS= read -r jar; do
-            unzip -Z1 "$jar" 2>/dev/null | sed -n "s|^META-INF/grain/src/\(.*\.gr\)$|\1 $jar|p"
-        done > "$jar_index"
+        # The entry list of each jar is kept in /tmp/grain-jar-entries under the jar's path, modification time and size
+        # (an unzip and a sed per jar took most of this index, about 230 jars), so only a new or changed jar is listed
+        # again. The jars are in the order find gives, as before.
+        jar_entries_cache="/tmp/grain-jar-entries"
+        mkdir -p "$jar_entries_cache"
+        find "$local_repository/org/allbinary" -name '*Grain-*.jar' ! -name '*-sources.jar' -printf '%p\t%T@\t%s\n' 2>/dev/null | while IFS=$'\t' read -r jar modified size; do
+            key="${jar////_}"
+            listing="$jar_entries_cache/${key//:/_}_${modified}_$size.txt"
+            if [ ! -f "$listing" ]; then
+                unzip -Z1 "$jar" > "$listing.$$" 2>/dev/null
+                mv "$listing.$$" "$listing"
+            fi
+            printf '%s\t%s\n' "$jar" "$listing"
+        done | awk -F'\t' '{ while ((getline entry < $2) > 0) { if (entry ~ /^META-INF\/grain\/src\/.*\.gr$/) print substr(entry, 20) " " $1 } close($2) }' > "$jar_index"
     fi
     found=0
     while IFS= read -r module; do
