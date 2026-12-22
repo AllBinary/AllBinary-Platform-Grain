@@ -26,3 +26,10 @@ Travis Berthelot travisberthelot@allbinary.com
 ## Instructions
 
 Use the instructions from https://github.com/AllBinary/AllBinary-Platform
+
+<!-- polyglot-cards -->
+## Language Honors
+
+<a href="https://github.com/AllBinary/LanguageCreators/blob/main/OscarSpencer_Grain.png"><img src="https://raw.githubusercontent.com/AllBinary/LanguageCreators/main/OscarSpencer_Grain.png" width="310" alt="Oscar Spencer — Grain"></a>
+<a href="https://github.com/AllBinary/LanguageCreators/blob/main/PhilipBlair_Grain.png"><img src="https://raw.githubusercontent.com/AllBinary/LanguageCreators/main/PhilipBlair_Grain.png" width="310" alt="Philip Blair — Grain"></a>
+<!-- /polyglot-cards -->
